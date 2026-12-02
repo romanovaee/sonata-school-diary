@@ -120,7 +120,46 @@
                 </div>
             </div>
         </section>
+                             <!-- ФИШКА: ТРЕНАЖЕР ПО НОТАМ -->
+        <section class="section" style="background: #20201e; color: #fff;">
+            <div class="container" style="text-align: center;">
+                <div class="eyebrow" style="color: #b8a58b;">Интерактив</div>
+                <h2 style="font-family: 'Playfair Display', serif; font-size: 36px; margin-bottom: 10px;">Тренажер по нотам</h2>
+                <p style="color: #aaa; margin-bottom: 20px;">Выберите мелодию и нажимайте на подсвеченные клавиши.</p>
+                
+                <div class="melody-selector" style="margin-bottom: 20px;">
+                    <select id="melodySelect">
+                        <option value="0">В траве сидел кузнечик</option>
+                        <option value="1">Маленькой ёлочке холодно зимой</option>
+                        <option value="2">Jingle Bells (В лесу родилась ёлочка)</option>
+                    </select>
+                </div>
 
+                <!-- ВОТ ЭТОТ БЛОК БЫЛ ПОТЕРЯН -->
+                <div class="notes-container" id="notesContainer">
+                    <div class="notes-display" id="notesDisplay"></div>
+                </div>
+                
+                <button class="button" id="resetTrainer" style="margin-bottom: 30px; border-color: #555; color: #fff; background: transparent;">Начать заново</button>
+
+                <div class="piano-wrapper">
+                    <div class="piano" id="piano">
+                        <div class="key white" data-note="C" data-freq="261.63"><span>До (A)</span></div>
+                        <div class="key black" data-note="C#" data-freq="277.18"></div>
+                        <div class="key white" data-note="D" data-freq="293.66"><span>Ре (S)</span></div>
+                        <div class="key black" data-note="D#" data-freq="311.13"></div>
+                        <div class="key white" data-note="E" data-freq="329.63"><span>Ми (D)</span></div>
+                        <div class="key white" data-note="F" data-freq="349.23"><span>Фа (F)</span></div>
+                        <div class="key black" data-note="F#" data-freq="369.99"></div>
+                        <div class="key white" data-note="G" data-freq="392.00"><span>Соль (G)</span></div>
+                        <div class="key black" data-note="G#" data-freq="415.30"></div>
+                        <div class="key white" data-note="A" data-freq="440.00"><span>Ля (H)</span></div>
+                        <div class="key black" data-note="A#" data-freq="466.16"></div>
+                        <div class="key white" data-note="B" data-freq="493.88"><span>Си (J)</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
         <section class="section">
             <div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:25px;flex-wrap:wrap">
                 <div>
@@ -148,5 +187,6 @@
 
     <div class="toast" id="toast"></div>
     <script src="js/app.js"></script>
+    
 </body>
 </html>

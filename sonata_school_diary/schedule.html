@@ -36,41 +36,55 @@
             <div class="container">
                 <div class="eyebrow">Учебный процесс / 01</div>
                 <h1 class="page-title">Расписание</h1>
-                <p class="page-desc">План занятий на неделю. Время, предметы и аудитории собраны в одном расписании.</p>
-            </div>
-        </section>
-
-        <section class="page-image-section" aria-label="Музыкальная фотография">
-            <div class="container">
+                <p class="page-desc">План занятий на неделю и ваши личные планы.</p>
             </div>
         </section>
 
         <section class="content">
             <div class="container">
+                <!-- ШКОЛЬНОЕ РАСПИСАНИЕ -->
                 <div class="toolbar">
-                    <h2>Моя учебная неделя</h2>
-                    <div class="filters">
-                        <select id="scheduleWeek" class="icon-button">
-                            <option>Текущая неделя</option>
-                            <option>Следующая неделя</option>
-                        </select>
-                    </div>
+                    <h2>Школьное расписание</h2>
                 </div>
-                <div class="panel table-wrap">
+                <div class="panel table-wrap" style="margin-bottom: 40px;">
                     <table>
                         <thead>
                             <tr>
-                                <th>День</th>
-                                <th>Время</th>
-                                <th>Предмет</th>
-                                <th>Преподаватель</th>
-                                <th>Кабинет</th>
+                                <th>День</th><th>Время</th><th>Предмет</th><th>Преподаватель</th><th>Кабинет</th>
                             </tr>
                         </thead>
                         <tbody id="scheduleRows"></tbody>
                     </table>
                 </div>
-                <div class="notice">Если в расписании обнаружена ошибка или требуется уточнить время занятия, обратитесь к администратору школы.</div>
+
+                <!-- ЛИЧНОЕ РАСПИСАНИЕ -->
+                <div class="toolbar">
+                    <h2>Мои личные планы</h2>
+                </div>
+                
+                <div id="loginNotice" class="notice" style="display:none; margin-bottom: 20px;">
+                    Чтобы добавлять личные планы, <a href="login.html" style="font-weight:bold; text-decoration:underline;">войдите в систему</a>.
+                </div>
+
+                <div class="panel panel-pad" id="addPlanContainer" style="display:none; margin-bottom: 20px;">
+                    <form id="addPersonalScheduleForm" style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+                        <div class="field" style="flex: 1; min-width: 150px;"><label>День</label><input id="psDay" placeholder="Понедельник" required></div>
+                        <div class="field" style="flex: 1; min-width: 100px;"><label>Время</label><input id="psTime" placeholder="18:00" required></div>
+                        <div class="field" style="flex: 2; min-width: 200px;"><label>Событие</label><input id="psTitle" placeholder="Репетиция" required></div>
+                        <button class="button primary" type="submit" style="height: 42px;">Добавить</button>
+                    </form>
+                </div>
+
+                <div class="panel table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>День</th><th>Время</th><th>Событие</th><th>Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody id="personalScheduleRows"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
     </main>

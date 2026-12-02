@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Админка — SONATA</title>
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        .admin-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .admin-table th, .admin-table td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; font-size: 14px; }
+        .admin-table th { background: #f7f6f3; }
+        .del-btn { background: #9a5147; color: white; border: none; padding: 5px 10px; cursor: pointer; font-size: 12px; }
+        .del-btn:hover { background: #7a3f37; }
+        .admin-section-title { margin-top: 40px; margin-bottom: 10px; font-family: 'Playfair Display', serif; font-size: 24px; }
+    </style>
 </head>
 <body>
     <header class="site-header">
@@ -18,15 +26,14 @@
         <section class="page-hero">
             <div class="container">
                 <h1 class="page-title">Панель администратора</h1>
-                <p class="page-desc">Управление всеми данными школы.</p>
+                <p class="page-desc">Добавление и удаление данных.</p>
             </div>
         </section>
 
         <section class="content">
             <div class="container">
-                <!-- Формы для добавления -->
+                <!-- ФОРМЫ ДОБАВЛЕНИЯ -->
                 <div class="two-col">
-                    <!-- Задание -->
                     <section class="panel panel-pad">
                         <h2 class="panel-title">Добавить задание</h2>
                         <form id="adminAddTask" class="form-grid">
@@ -38,7 +45,6 @@
                         </form>
                     </section>
 
-                    <!-- Оценка -->
                     <section class="panel panel-pad">
                         <h2 class="panel-title">Добавить оценку</h2>
                         <form id="adminAddGrade" class="form-grid">
@@ -53,9 +59,8 @@
                 </div>
 
                 <div class="two-col" style="margin-top:20px;">
-                    <!-- Расписание -->
                     <section class="panel panel-pad">
-                        <h2 class="panel-title">Добавить занятие в расписание</h2>
+                        <h2 class="panel-title">Добавить занятие</h2>
                         <form id="adminAddSchedule" class="form-grid">
                             <div class="field"><label>День</label><input id="sDay" placeholder="Понедельник" required></div>
                             <div class="field"><label>Время</label><input id="sTime" placeholder="15:00–15:45" required></div>
@@ -66,9 +71,8 @@
                         </form>
                     </section>
 
-                    <!-- Посещаемость -->
                     <section class="panel panel-pad">
-                        <h2 class="panel-title">Добавить отметку посещаемости</h2>
+                        <h2 class="panel-title">Добавить посещаемость</h2>
                         <form id="adminAddAttendance" class="form-grid">
                             <div class="field"><label>Дата</label><input id="aDate" placeholder="20.11.2026" required></div>
                             <div class="field"><label>Предмет</label><input id="aSubject" required></div>
@@ -79,73 +83,81 @@
                         </form>
                     </section>
                 </div>
+
+                <!-- ТАБЛИЦЫ С ДАННЫМИ И УДАЛЕНИЕМ -->
+                <h2 class="admin-section-title">Задания в БД</h2>
+                <div class="panel table-wrap"><table class="admin-table" id="taskTable"><thead><tr><th>ID</th><th>Название</th><th>Предмет</th><th>Действие</th></tr></thead><tbody></tbody></table></div>
+
+                <h2 class="admin-section-title">Оценки в БД</h2>
+                <div class="panel table-wrap"><table class="admin-table" id="gradeTable"><thead><tr><th>ID</th><th>Дата</th><th>Предмет</th><th>Оценка</th><th>Действие</th></tr></thead><tbody></tbody></table></div>
+
+                <h2 class="admin-section-title">Расписание в БД</h2>
+                <div class="panel table-wrap"><table class="admin-table" id="scheduleTable"><thead><tr><th>ID</th><th>День</th><th>Время</th><th>Предмет</th><th>Действие</th></tr></thead><tbody></tbody></table></div>
+
+                <h2 class="admin-section-title">Посещаемость в БД</h2>
+                <div class="panel table-wrap"><table class="admin-table" id="attendanceTable"><thead><tr><th>ID</th><th>Дата</th><th>Предмет</th><th>Статус</th><th>Действие</th></tr></thead><tbody></tbody></table></div>
+
             </div>
         </section>
     </main>
     
     <script>
-        // Задание
+        const ADMIN_EMAIL = 'admin@sonata.ru';
+
+        // Загрузка данных в таблицы
+        async function loadTables() {
+            const tasks = await fetch('/api/assignments').then(r => r.json());
+            document.querySelector('#taskTable tbody').innerHTML = tasks.map(t => `<tr><td>${t.id}</td><td>${t.title}</td><td>${t.subject}</td><td><button class="del-btn" onclick="deleteRow('assignments', ${t.id})">Удалить</button></td></tr>`).join('');
+
+            const grades = await fetch('/api/grades').then(r => r.json());
+            document.querySelector('#gradeTable tbody').innerHTML = grades.map(t => `<tr><td>${t.id}</td><td>${t.date}</td><td>${t.subject}</td><td>${t.grade}</td><td><button class="del-btn" onclick="deleteRow('grades', ${t.id})">Удалить</button></td></tr>`).join('');
+
+            const schedule = await fetch('/api/schedule').then(r => r.json());
+            document.querySelector('#scheduleTable tbody').innerHTML = schedule.map(t => `<tr><td>${t.id}</td><td>${t.day}</td><td>${t.time}</td><td>${t.subject}</td><td><button class="del-btn" onclick="deleteRow('schedule', ${t.id})">Удалить</button></td></tr>`).join('');
+
+            const attendance = await fetch('/api/attendance').then(r => r.json());
+            document.querySelector('#attendanceTable tbody').innerHTML = attendance.map(t => `<tr><td>${t.id}</td><td>${t.date}</td><td>${t.subject}</td><td>${t.status}</td><td><button class="del-btn" onclick="deleteRow('attendance', ${t.id})">Удалить</button></td></tr>`).join('');
+        }
+
+        // Удаление
+        async function deleteRow(table, id) {
+            if (!confirm('Вы уверены, что хотите удалить эту запись?')) return;
+            const res = await fetch(`/api/admin/${table}/${id}`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: ADMIN_EMAIL })
+            });
+            if (res.ok) {
+                loadTables(); // Обновляем таблицы
+            } else {
+                alert('Ошибка удаления');
+            }
+        }
+
+        // Обработчики добавления
         document.getElementById('adminAddTask').onsubmit = async (e) => {
             e.preventDefault();
-            const data = {
-                email: 'admin@sonata.ru',
-                title: document.getElementById('tTitle').value,
-                subject: document.getElementById('tSubject').value,
-                due: document.getElementById('tDue').value,
-                description: document.getElementById('tDesc').value
-            };
-            const res = await fetch('/api/admin/add-task', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-            if (res.ok) { alert('Задание сохранено!'); e.target.reset(); }
-            else alert('Ошибка прав');
+            const data = { email: ADMIN_EMAIL, title: tTitle.value, subject: tSubject.value, due: tDue.value, description: tDesc.value };
+            if ((await fetch('/api/admin/add-task', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })).ok) { alert('Сохранено!'); e.target.reset(); loadTables(); }
         };
-
-        // Оценка
         document.getElementById('adminAddGrade').onsubmit = async (e) => {
             e.preventDefault();
-            const data = {
-                email: 'admin@sonata.ru',
-                date: document.getElementById('gDate').value,
-                subject: document.getElementById('gSubject').value,
-                work: document.getElementById('gWork').value,
-                grade: document.getElementById('gGrade').value,
-                comment: document.getElementById('gComment').value
-            };
-            const res = await fetch('/api/admin/add-grade', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-            if (res.ok) { alert('Оценка сохранена!'); e.target.reset(); }
-            else alert('Ошибка прав');
+            const data = { email: ADMIN_EMAIL, date: gDate.value, subject: gSubject.value, work: gWork.value, grade: gGrade.value, comment: gComment.value };
+            if ((await fetch('/api/admin/add-grade', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })).ok) { alert('Сохранено!'); e.target.reset(); loadTables(); }
         };
-
-        // Расписание
         document.getElementById('adminAddSchedule').onsubmit = async (e) => {
             e.preventDefault();
-            const data = {
-                email: 'admin@sonata.ru',
-                day: document.getElementById('sDay').value,
-                time: document.getElementById('sTime').value,
-                subject: document.getElementById('sSubject').value,
-                teacher: document.getElementById('sTeacher').value,
-                room: document.getElementById('sRoom').value
-            };
-            const res = await fetch('/api/admin/add-schedule', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-            if (res.ok) { alert('Занятие добавлено!'); e.target.reset(); }
-            else alert('Ошибка прав');
+            const data = { email: ADMIN_EMAIL, day: sDay.value, time: sTime.value, subject: sSubject.value, teacher: sTeacher.value, room: sRoom.value };
+            if ((await fetch('/api/admin/add-schedule', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })).ok) { alert('Сохранено!'); e.target.reset(); loadTables(); }
         };
-
-        // Посещаемость
         document.getElementById('adminAddAttendance').onsubmit = async (e) => {
             e.preventDefault();
-            const data = {
-                email: 'admin@sonata.ru',
-                date: document.getElementById('aDate').value,
-                subject: document.getElementById('aSubject').value,
-                teacher: document.getElementById('aTeacher').value,
-                status: document.getElementById('aStatus').value,
-                comment: document.getElementById('aComment').value
-            };
-            const res = await fetch('/api/admin/add-attendance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-            if (res.ok) { alert('Посещаемость добавлена!'); e.target.reset(); }
-            else alert('Ошибка прав');
+            const data = { email: ADMIN_EMAIL, date: aDate.value, subject: aSubject.value, teacher: aTeacher.value, status: aStatus.value, comment: aComment.value };
+            if ((await fetch('/api/admin/add-attendance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })).ok) { alert('Сохранено!'); e.target.reset(); loadTables(); }
         };
+
+        // Запускаем загрузку таблиц при открытии
+        loadTables();
     </script>
 </body>
 </html>
