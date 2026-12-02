@@ -1,5 +1,5 @@
 {
-  "name": "sonata_school_diary_with_photos",
+  "name": "sonata-school-diary",
   "version": "1.0.0",
   "scripts": {
     "start": "node sonata_school_diary/server.js"
