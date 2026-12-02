@@ -26,6 +26,32 @@ async function initDB() {
       CREATE TABLE IF NOT EXISTS attendance (id SERIAL PRIMARY KEY, user_id INTEGER REFERENCES users(id), date VARCHAR(50) NOT NULL, subject VARCHAR(100) NOT NULL, teacher VARCHAR(100) NOT NULL, status VARCHAR(50) NOT NULL, comment TEXT);
       CREATE TABLE IF NOT EXISTS user_schedule (id SERIAL PRIMARY KEY, user_id INTEGER REFERENCES users(id), day VARCHAR(50) NOT NULL, time VARCHAR(50) NOT NULL, title VARCHAR(255) NOT NULL);
     `);
+    // Создание администратора при первом запуске
+const adminEmail = process.env.ADMIN_EMAIL || 'admin@sonata.ru';
+const adminPassword = process.env.ADMIN_PASSWORD;
+
+if (adminPassword) {
+    const existingAdmin = await pool.query(
+        'SELECT id FROM users WHERE email = $1',
+        [adminEmail]
+    );
+
+    if (existingAdmin.rows.length === 0) {
+        const hash = await bcrypt.hash(adminPassword, 10);
+
+        const role = await pool.query(
+            "SELECT id FROM roles WHERE code = 'admin'"
+        );
+
+        await pool.query(
+            `INSERT INTO users (name, email, password_hash, role_id)
+             VALUES ($1, $2, $3, $4)`,
+            ['Администратор', adminEmail, hash, role.rows[0].id]
+        );
+
+        console.log('Администратор создан!');
+    }
+}
     console.log("Таблицы успешно проверены/созданы!");
   } catch (err) {
     console.error("Ошибка при создании таблиц:", err);
@@ -50,13 +76,49 @@ app.post('/api/register', async (req, res) => {
 
 // ВХОД
 app.post('/api/login', async (req, res) => {
-  try {
-    const { email } = req.body;
-    const result = await pool.query('SELECT u.*, r.code as role_code FROM users u JOIN roles r ON u.role_id = r.id WHERE u.email = $1', [email]);
-    if (result.rows.length === 0) return res.status(401).json({ error: 'Нет такой почты' });
-    const user = result.rows[0];
-    res.json({ id: user.id, name: user.name, email: user.email, role: user.role_code });
-  } catch (err) { res.status(500).json({ error: 'Ошибка при входе' }); }
+    try {
+        const { email, password } = req.body;
+
+        const result = await pool.query(
+            `SELECT u.*, r.code AS role_code
+             FROM users u
+             JOIN roles r ON u.role_id = r.id
+             WHERE u.email = $1`,
+            [email]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(401).json({
+                error: 'Неверная почта или пароль'
+            });
+        }
+
+        const user = result.rows[0];
+
+        const passwordValid = await bcrypt.compare(
+            password,
+            user.password_hash
+        );
+
+        if (!passwordValid) {
+            return res.status(401).json({
+                error: 'Неверная почта или пароль'
+            });
+        }
+
+        res.json({
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role_code
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            error: 'Ошибка при входе'
+        });
+    }
 });
 
 // ДАННЫЕ
@@ -97,4 +159,9 @@ app.use((req, res) => res.status(404).sendFile(path.join(__dirname, '404.html'))
 app.use((err, req, res, next) => res.status(500).sendFile(path.join(__dirname, '500.html')));
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`СЕРВЕР РАБОТАЕТ: http://localhost:${PORT}`));
+
+initDB().then(() => {
+    app.listen(PORT, () => {
+        console.log(`СЕРВЕР РАБОТАЕТ: ${PORT}`);
+    });
+});
