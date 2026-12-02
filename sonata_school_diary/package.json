@@ -2,7 +2,7 @@
   "name": "sonata_school_diary_with_photos",
   "version": "1.0.0",
   "scripts": {
-    "start": "node server.js"
+    "start": "node sonata_school_diary/server.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
